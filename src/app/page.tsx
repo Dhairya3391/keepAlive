@@ -12,7 +12,7 @@ import { clsx } from 'clsx';
 const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1477346611705-65d1883cee1e?q=80&w=2070&auto=format&fit=crop";
 
 export default function Home() {
-  const [mode, setMode] = useState<VisualMode>('abstract');
+  const [mode, setMode] = useState<VisualMode>('image');
   const { isLocked, toggleLock, releaseLock, requestLock, error } = useWakeLock();
   const [isUiVisible, setIsUiVisible] = useState(true);
   
@@ -69,6 +69,11 @@ export default function Home() {
       console.error("Failed to fetch image", err);
     }
   }, []);
+
+  // Fetch initial image on mount
+  useEffect(() => {
+    fetchUnsplashImage();
+  }, [fetchUnsplashImage]);
 
   const handleSetMode = useCallback((newMode: VisualMode) => {
     // If switching TO image mode, OR clicking image mode again while already active
