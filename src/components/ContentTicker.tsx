@@ -13,9 +13,22 @@ export function ContentTicker() {
 
   const fetchFact = async () => {
     try {
-      const res = await fetch('https://catfact.ninja/fact');
-      const data: FactData = await res.json();
-      setFact(data.fact);
+      let validFact = null;
+      let attempts = 0;
+
+      // Try up to 3 times to get a short fact
+      while (!validFact && attempts < 3) {
+        const res = await fetch('https://catfact.ninja/fact');
+        const data: FactData = await res.json();
+        
+        // Limit to ~120 characters to ensure roughly 3 lines max
+        if (data.fact && data.fact.length <= 120) {
+          validFact = data.fact;
+        }
+        attempts++;
+      }
+
+      setFact(validFact || "Cats spend 70% of their lives sleeping.");
     } catch {
       // Fallback if API fails
       setFact("Cats spend 70% of their lives sleeping.");

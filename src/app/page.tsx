@@ -26,15 +26,26 @@ export default function Home() {
   const fetchUnsplashImage = useCallback(async () => {
     const apiKey = process.env.NEXT_PUBLIC_UNSPLASH_ACCESS_KEY;
     if (!apiKey) {
-        // If no key, just keep using the default or cycle if we had a list (but we want fresh)
-        // For now, just warn. User needs to provide key.
-        console.warn("No Unsplash Access Key found. Add NEXT_PUBLIC_UNSPLASH_ACCESS_KEY to your environment.");
+        console.warn("No Unsplash Access Key found.");
         return;
     }
 
+    // Rotate themes to avoid repetitive "leaf/nature" images
+    const themes = [
+      'cyberpunk city', 
+      'dark architecture', 
+      'deep space nebula', 
+      'abstract dark 3d', 
+      'moody foggy forest', 
+      'neon noir rain', 
+      'minimalist black textured',
+      'futuristic hud'
+    ];
+    const randomTheme = themes[Math.floor(Math.random() * themes.length)];
+
     try {
       // Add timestamp to prevent caching
-      const res = await fetch(`https://api.unsplash.com/photos/random?query=dark,aesthetic,minimal,nature,night&orientation=landscape&t=${new Date().getTime()}`, {
+      const res = await fetch(`https://api.unsplash.com/photos/random?query=${encodeURIComponent(randomTheme)}&orientation=landscape&t=${new Date().getTime()}`, {
         headers: {
           Authorization: `Client-ID ${apiKey}`
         }
@@ -42,8 +53,15 @@ export default function Home() {
       
       if (res.ok) {
         const data = await res.json();
-        const newUrl = data.urls.regular || data.urls.full;
-        setCurrentImage(newUrl);
+        // Use raw URL with parameters for 2.5K resolution and high quality
+        const highResUrl = `${data.urls.raw}&w=2560&q=90&fm=jpg&fit=crop`;
+        
+        // Preload image before setting state to ensure smooth transition
+        const img = new Image();
+        img.src = highResUrl;
+        img.onload = () => {
+          setCurrentImage(highResUrl);
+        };
       } else {
         console.error("Unsplash API error:", res.status);
       }
